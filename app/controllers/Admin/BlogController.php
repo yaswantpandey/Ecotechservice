@@ -40,23 +40,29 @@ class BlogController extends \BaseController {
 
         $data  = $this->extractFormData();
         $thumb = $this->handleImageUpload('thumbnail', 'blog');
+        $slug  = $this->uniqueSlug($data['slug'] ?: 'post');
+        $cols  = $this->blogColumns();
 
-        $this->db->prepare(
-            "INSERT INTO blog_posts (user_id, title, slug, excerpt, body, thumbnail, is_published, published_at, meta_title, meta_description, meta_keywords)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-        )->execute([
-            $_SESSION['admin_id'],
-            $data['title'],
-            $data['slug'],
-            $data['excerpt'],
-            $data['body'],
-            $thumb,
-            $data['is_published'],
-            $data['published_at'],
-            $data['meta_title'],
-            $data['meta_description'],
-            $data['meta_keywords'],
-        ]);
+        $fields = [
+            'user_id'      => (int) $_SESSION['admin_id'],
+            'title'        => $data['title'],
+            'slug'         => $slug,
+            'excerpt'      => $data['excerpt'],
+            'body'         => $data['body'],
+            'thumbnail'    => $thumb,
+            'is_published' => $data['is_published'],
+            'published_at' => $data['published_at'],
+        ];
+        foreach (['meta_title', 'meta_description', 'meta_keywords'] as $metaCol) {
+            if (in_array($metaCol, $cols, true)) {
+                $fields[$metaCol] = $data[$metaCol];
+            }
+        }
+
+        $colList = implode(', ', array_map(static fn($c) => "`{$c}`", array_keys($fields)));
+        $holders = implode(', ', array_fill(0, count($fields), '?'));
+        $this->db->prepare("INSERT INTO blog_posts ({$colList}) VALUES ({$holders})")
+            ->execute(array_values($fields));
 
         setFlash('success', 'Blog post created successfully.');
         redirect(url('admin/blog'));
@@ -84,24 +90,28 @@ class BlogController extends \BaseController {
         $post  = $this->findPost($id);
         $data  = $this->extractFormData();
         $thumb = $this->handleImageUpload('thumbnail', 'blog') ?? $post['thumbnail'];
+        $slug  = $this->uniqueSlug($data['slug'] ?: 'post', $id);
+        $cols  = $this->blogColumns();
 
-        $this->db->prepare(
-            "UPDATE blog_posts
-             SET title=?, slug=?, excerpt=?, body=?, thumbnail=?, is_published=?, published_at=?, meta_title=?, meta_description=?, meta_keywords=?
-             WHERE id=?"
-        )->execute([
-            $data['title'],
-            $data['slug'],
-            $data['excerpt'],
-            $data['body'],
-            $thumb,
-            $data['is_published'],
-            $data['published_at'],
-            $data['meta_title'],
-            $data['meta_description'],
-            $data['meta_keywords'],
-            $id,
-        ]);
+        $fields = [
+            'title'        => $data['title'],
+            'slug'         => $slug,
+            'excerpt'      => $data['excerpt'],
+            'body'         => $data['body'],
+            'thumbnail'    => $thumb,
+            'is_published' => $data['is_published'],
+            'published_at' => $data['published_at'],
+        ];
+        foreach (['meta_title', 'meta_description', 'meta_keywords'] as $metaCol) {
+            if (in_array($metaCol, $cols, true)) {
+                $fields[$metaCol] = $data[$metaCol];
+            }
+        }
+
+        $assigns = implode(', ', array_map(static fn($c) => "`{$c}` = ?", array_keys($fields)));
+        $values  = array_values($fields);
+        $values[] = $id;
+        $this->db->prepare("UPDATE blog_posts SET {$assigns} WHERE id = ?")->execute($values);
 
         setFlash('success', 'Blog post updated successfully.');
         redirect(url('admin/blog'));
@@ -162,5 +172,48 @@ class BlogController extends \BaseController {
             }
         }
         return null;
+    }
+
+    /**
+     * Return existing columns of `blog_posts`, adding missing SEO meta columns if permitted.
+     *
+     * @return string[]
+     */
+    private function blogColumns(): array {
+        $cols = array_map(
+            static fn($r) => (string) $r['Field'],
+            $this->db->query("SHOW COLUMNS FROM `blog_posts`")->fetchAll()
+        );
+        $needed = [
+            'meta_title'       => "ADD COLUMN `meta_title` VARCHAR(255) DEFAULT NULL AFTER `published_at`",
+            'meta_description' => "ADD COLUMN `meta_description` VARCHAR(320) DEFAULT NULL AFTER `meta_title`",
+            'meta_keywords'    => "ADD COLUMN `meta_keywords` VARCHAR(255) DEFAULT NULL AFTER `meta_description`",
+        ];
+        $missing = array_diff(array_keys($needed), $cols);
+        if ($missing) {
+            try {
+                $this->db->exec("ALTER TABLE `blog_posts` " . implode(', ', array_map(static fn($c) => $needed[$c], $missing)));
+                $cols = array_merge($cols, $missing);
+            } catch (\Throwable $e) {
+                // Shared host may disallow ALTER TABLE; caller safely omits missing columns.
+            }
+        }
+        return $cols;
+    }
+
+    private function uniqueSlug(string $base, int $ignoreId = 0): string {
+        $base = mb_substr($base, 0, 195);
+        $slug = $base;
+        $i    = 2;
+        $stmt = $this->db->prepare("SELECT id FROM blog_posts WHERE slug = ? LIMIT 1");
+        while (true) {
+            $stmt->execute([$slug]);
+            $row = $stmt->fetch();
+            if (!$row || (int) $row['id'] === $ignoreId) {
+                return $slug;
+            }
+            $slug = $base . '-' . $i;
+            $i++;
+        }
     }
 }

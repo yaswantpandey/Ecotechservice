@@ -38,10 +38,12 @@ def load(folder):
 
 
 def article_fragment(html):
-    """Body only (no <style>, no page shell, no duplicate H1 header), so a CMS theme can style it."""
+    """Body only (no <style>, no page shell, no duplicate H1 header or relative cover figure), so a CMS theme can style it."""
     m = re.search(r"<article>(.*)</article>", html, re.S)
     frag = m.group(1) if m else html
-    return re.sub(r"<header>.*?</header>", "", frag, count=1, flags=re.S).strip()
+    frag = re.sub(r"<header>.*?</header>", "", frag, count=1, flags=re.S)
+    frag = re.sub(r'<figure[^>]*>\s*<img[^>]*src=["\']cover\.(?:png|jpe?g|webp)["\'][^>]*>\s*</figure>', "", frag, count=1, flags=re.S | re.I)
+    return frag.strip()
 
 
 def check_review(folder, assume_yes, status):
