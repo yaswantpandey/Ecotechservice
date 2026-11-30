@@ -99,7 +99,7 @@ if ($totalPublished > 0) {
         $techShown = array_slice($techList, 0, 4);
         $techExtra = count($techList) - count($techShown);
         $detailUrl = url('projects/view?slug=' . urlencode($p['slug']));
-        $fallback  = uploadUrl(!empty($p['thumbnail']) ? $p['thumbnail'] : 'project_startup_landing.png');
+        $fallback  = !empty($p['thumbnail']) ? uploadUrl($p['thumbnail']) : url('assets/img/logo.png');
       ?>
       <article class="s-work" data-reveal>
         <a href="<?= $detailUrl ?>" class="s-media s-media--16x10" aria-label="View <?= Security::e($p['title']) ?>">

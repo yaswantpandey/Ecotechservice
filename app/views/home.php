@@ -165,7 +165,7 @@ $asset = static function (string $path): string {
     <div style="margin-top:1rem">
       <?php foreach ($cards as $i => $p):
         // Same image rule as the projects page: live screenshot first, uploaded thumbnail as fallback.
-        $fallback = uploadUrl(!empty($p['thumbnail']) ? $p['thumbnail'] : 'project_startup_landing.png');
+        $fallback = !empty($p['thumbnail']) ? uploadUrl($p['thumbnail']) : url('assets/img/logo.png');
         $alt      = ($p['title'] ?? 'Project') . ' — delivered interface';
         $loading  = $i === 0 ? 'eager' : 'lazy';
       ?>

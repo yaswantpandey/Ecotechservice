@@ -5,7 +5,7 @@ $related  = $related ?? [];
 $techList = array_filter(array_map('trim', explode(',', (string)($project['tech_stack'] ?? ''))));
 $category = ucfirst((string)($project['category'] ?? ''));
 $heroAlt  = Security::e($project['title']);
-$fallback = uploadUrl(!empty($project['thumbnail']) ? $project['thumbnail'] : 'project_startup_landing.png');
+$fallback = !empty($project['thumbnail']) ? uploadUrl($project['thumbnail']) : url('assets/img/logo.png');
 ?>
 
 <style>

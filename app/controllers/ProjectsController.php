@@ -4,6 +4,8 @@ require_once ROOT_PATH . '/app/controllers/BaseController.php';
 class ProjectsController extends BaseController {
 
     public function index(): void {
+        self::seedProjectsIfEmpty($this->db);
+
         $category = Security::sanitize($_GET['cat'] ?? '');
         $allowed  = ['website','marketing','template','mobile','other'];
 
@@ -51,6 +53,8 @@ class ProjectsController extends BaseController {
     }
 
     public function showDetail(): void {
+        self::seedProjectsIfEmpty($this->db);
+
         $slug = Security::sanitize($_GET['slug'] ?? '');
         if (!$slug) {
             redirect(url('projects'));
@@ -95,5 +99,118 @@ class ProjectsController extends BaseController {
             'canonicalPath'   => 'projects/view?slug=' . urlencode($project['slug']),
             'ogImage'         => !empty($project['thumbnail']) ? uploadUrl($project['thumbnail']) : null,
         ]);
+    }
+
+    public static function seedProjectsIfEmpty(?\PDO $db): void {
+        if (!$db) return;
+        static $checked = false;
+        if ($checked) return;
+        $checked = true;
+
+        try {
+            $db->exec("CREATE TABLE IF NOT EXISTS `projects` (
+              `id`            INT UNSIGNED    NOT NULL AUTO_INCREMENT,
+              `title`         VARCHAR(150)    NOT NULL,
+              `slug`          VARCHAR(160)    NOT NULL UNIQUE,
+              `description`   TEXT            NOT NULL,
+              `tech_stack`    VARCHAR(255)    DEFAULT NULL,
+              `category`      ENUM('website','marketing','template','mobile','other') NOT NULL DEFAULT 'website',
+              `thumbnail`     VARCHAR(255)    DEFAULT NULL,
+              `live_url`      VARCHAR(255)    DEFAULT NULL,
+              `github_url`    VARCHAR(255)    DEFAULT NULL,
+              `is_featured`   TINYINT(1)      NOT NULL DEFAULT 0,
+              `is_active`     TINYINT(1)      NOT NULL DEFAULT 1,
+              `sort_order`    SMALLINT        NOT NULL DEFAULT 0,
+              `created_at`    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+              `updated_at`    TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+              PRIMARY KEY (`id`),
+              INDEX `idx_projects_category` (`category`),
+              INDEX `idx_projects_featured` (`is_featured`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+            $count = (int)$db->query("SELECT COUNT(*) FROM projects")->fetchColumn();
+            if ($count === 0) {
+                $projects = [
+                    [
+                        'title'       => 'Pandey Reality',
+                        'slug'        => 'pandey-reality',
+                        'description' => 'Premium real estate platform for Pandey Reality, Mumbai. Features MahaRERA-verified luxury property listings including 2, 3 & 4 BHK apartments across Bandra East, BKC, and Santacruz with verified property search and inquiry workflow.',
+                        'tech_stack'  => 'HTML5, CSS3, JavaScript, PHP, MySQL, SEO',
+                        'category'    => 'website',
+                        'live_url'    => 'https://pandeyreality.com/',
+                        'is_featured' => 1,
+                        'is_active'   => 1,
+                        'sort_order'  => 1,
+                    ],
+                    [
+                        'title'       => 'Apna Cleaning',
+                        'slug'        => 'apna-cleaning',
+                        'description' => 'Professional home and commercial cleaning services booking platform. Features an easy appointment booking flow, service catalog for residential and deep cleaning packages, and instant WhatsApp booking integration.',
+                        'tech_stack'  => 'React, Vite, JavaScript, CSS3, WhatsApp Integration',
+                        'category'    => 'website',
+                        'live_url'    => 'https://apnacleanig.in/',
+                        'is_featured' => 1,
+                        'is_active'   => 1,
+                        'sort_order'  => 2,
+                    ],
+                    [
+                        'title'       => 'Kranti Furnitures & Electronics',
+                        'slug'        => 'kranti-furniture',
+                        'description' => 'Modern digital showroom for Prayagraj\'s trusted furniture and electronics retailer. Showcases smart TVs, beds, sofas, recliners and home appliances with product categories and customer inquiry workflows.',
+                        'tech_stack'  => 'HTML5, Tailwind CSS, JavaScript, Material Symbols',
+                        'category'    => 'website',
+                        'live_url'    => 'https://krantifurniture.in/',
+                        'is_featured' => 1,
+                        'is_active'   => 1,
+                        'sort_order'  => 3,
+                    ],
+                    [
+                        'title'       => 'Yaswant.co.in — Developer Portfolio',
+                        'slug'        => 'yaswant-portfolio',
+                        'description' => 'Official portfolio and developer ecosystem for Yaswant Pandey, Founder & Technical Director at Ecotech Service. Features 26+ browser-based cybersecurity & developer utilities, online image tools, and resume studio.',
+                        'tech_stack'  => 'React, TypeScript, Vite, Tailwind CSS',
+                        'category'    => 'website',
+                        'live_url'    => 'https://yaswant.co.in/',
+                        'is_featured' => 1,
+                        'is_active'   => 1,
+                        'sort_order'  => 4,
+                    ],
+                    [
+                        'title'       => 'Ecotech AI Platform',
+                        'slug'        => 'ecotech-ai',
+                        'description' => 'Enterprise AI and custom software solutions platform covering business digitalization, automation pipelines, and sustainable technology.',
+                        'tech_stack'  => 'HTML5, CSS3, JavaScript, AI Integration',
+                        'category'    => 'website',
+                        'live_url'    => 'https://ecotech.ai/',
+                        'is_featured' => 1,
+                        'is_active'   => 1,
+                        'sort_order'  => 5,
+                    ],
+                    [
+                        'title'       => 'Eco-Tech Engineering',
+                        'slug'        => 'ecotech-engineering',
+                        'description' => 'Corporate engineering services website for Eco-Tech Engineering covering OCEMS, CEMS, AAQMS, flow measurement, industrial instrumentation, and AMC services.',
+                        'tech_stack'  => 'Bootstrap 5, Font Awesome, AOS Animations, PHP, CSS3',
+                        'category'    => 'website',
+                        'live_url'    => 'https://www.ecotechengineering.in/',
+                        'is_featured' => 0,
+                        'is_active'   => 1,
+                        'sort_order'  => 6,
+                    ],
+                ];
+
+                $stmt = $db->prepare(
+                    "INSERT INTO projects (title, slug, description, tech_stack, category, live_url, is_featured, is_active, sort_order)
+                     VALUES (:title, :slug, :description, :tech_stack, :category, :live_url, :is_featured, :is_active, :sort_order)"
+                );
+                foreach ($projects as $p) {
+                    $stmt->execute($p);
+                }
+            } else {
+                $db->exec("UPDATE projects SET live_url = 'https://apnacleanig.in/' WHERE (slug = 'apna-cleaning' OR title LIKE '%Apna Cleaning%') AND live_url != 'https://apnacleanig.in/'");
+            }
+        } catch (\Throwable $e) {
+            // Silently ignore if table check fails
+        }
     }
 }

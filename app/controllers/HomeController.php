@@ -24,6 +24,9 @@ class HomeController extends BaseController {
         // ─────────────────────────────────────────────────────────────────
 
         // Real active projects for home page slider (matching Project order)
+        require_once ROOT_PATH . '/app/controllers/ProjectsController.php';
+        ProjectsController::seedProjectsIfEmpty($this->db);
+
         $stmt = $this->db->prepare(
             "SELECT * FROM projects WHERE is_active = 1 ORDER BY sort_order ASC, created_at DESC"
         );
