@@ -85,6 +85,9 @@ function hasFlash(string $key): bool {
  * Return safe upload URL for an image path.
  */
 function uploadUrl(string $path): string {
+    if (str_starts_with($path, 'assets/')) {
+        return APP_URL . '/' . ltrim($path, '/');
+    }
     return UPLOAD_URL . '/' . ltrim($path, '/');
 }
 

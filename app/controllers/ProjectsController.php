@@ -148,6 +148,7 @@ class ProjectsController extends BaseController {
                         'description' => 'Professional home and commercial cleaning services booking platform. Features an easy appointment booking flow, service catalog for residential and deep cleaning packages, and instant WhatsApp booking integration.',
                         'tech_stack'  => 'React, Vite, JavaScript, CSS3, WhatsApp Integration',
                         'category'    => 'website',
+                        'thumbnail'   => 'assets/img/projects/apna-cleaning.jpg',
                         'live_url'    => 'https://apnacleaning.in/',
                         'is_featured' => 1,
                         'is_active'   => 1,
@@ -200,14 +201,15 @@ class ProjectsController extends BaseController {
                 ];
 
                 $stmt = $db->prepare(
-                    "INSERT INTO projects (title, slug, description, tech_stack, category, live_url, is_featured, is_active, sort_order)
-                     VALUES (:title, :slug, :description, :tech_stack, :category, :live_url, :is_featured, :is_active, :sort_order)"
+                    "INSERT INTO projects (title, slug, description, tech_stack, category, thumbnail, live_url, is_featured, is_active, sort_order)
+                     VALUES (:title, :slug, :description, :tech_stack, :category, :thumbnail, :live_url, :is_featured, :is_active, :sort_order)"
                 );
                 foreach ($projects as $p) {
+                    $p['thumbnail'] = $p['thumbnail'] ?? null;
                     $stmt->execute($p);
                 }
             } else {
-                $db->exec("UPDATE projects SET live_url = 'https://apnacleaning.in/' WHERE (slug = 'apna-cleaning' OR title LIKE '%Apna Cleaning%') AND live_url != 'https://apnacleaning.in/'");
+                $db->exec("UPDATE projects SET live_url = 'https://apnacleaning.in/', thumbnail = 'assets/img/projects/apna-cleaning.jpg' WHERE slug = 'apna-cleaning' OR title LIKE '%Apna Cleaning%'");
             }
         } catch (\Throwable $e) {
             // Silently ignore if table check fails

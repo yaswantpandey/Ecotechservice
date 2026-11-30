@@ -171,7 +171,11 @@ $asset = static function (string $path): string {
       ?>
       <a class="s-work" href="<?= url('projects/view?slug=' . urlencode($p['slug'] ?? '')) ?>" data-reveal>
         <div class="s-media s-media--16x10">
-          <?php if (!empty($p['live_url'])): ?>
+          <?php if (!empty($p['thumbnail'])): ?>
+          <img src="<?= Security::e(uploadUrl($p['thumbnail'])) ?>"
+               alt="<?= Security::e($alt) ?>" width="1280" height="800" loading="<?= $loading ?>" decoding="async"
+               onerror="this.onerror=null; this.src='<?= Security::e($fallback) ?>'">
+          <?php elseif (!empty($p['live_url'])): ?>
           <img src="//image.thum.io/get/width/1280/crop/800/noanimate/<?= Security::e(rtrim($p['live_url'], '/')) ?>"
                alt="<?= Security::e($alt) ?>" width="1280" height="800" loading="<?= $loading ?>" decoding="async"
                onerror="this.onerror=null; this.src='<?= Security::e($fallback) ?>'">
