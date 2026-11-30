@@ -171,6 +171,7 @@ class ProjectsController extends BaseController {
                         'description' => 'Official portfolio and developer ecosystem for Yaswant Pandey, Founder & Technical Director at Ecotech Service. Features 26+ browser-based cybersecurity & developer utilities, online image tools, and resume studio.',
                         'tech_stack'  => 'React, TypeScript, Vite, Tailwind CSS',
                         'category'    => 'website',
+                        'thumbnail'   => 'assets/img/projects/yaswant-portfolio.jpg',
                         'live_url'    => 'https://yaswant.co.in/',
                         'is_featured' => 1,
                         'is_active'   => 1,
@@ -210,6 +211,7 @@ class ProjectsController extends BaseController {
                 }
             } else {
                 $db->exec("UPDATE projects SET live_url = 'https://apnacleaning.in/', thumbnail = 'assets/img/projects/apna-cleaning.jpg' WHERE slug = 'apna-cleaning' OR title LIKE '%Apna Cleaning%'");
+                $db->exec("UPDATE projects SET thumbnail = 'assets/img/projects/yaswant-portfolio.jpg' WHERE slug = 'yaswant-portfolio' OR title LIKE '%Yaswant%'");
             }
         } catch (\Throwable $e) {
             // Silently ignore if table check fails
