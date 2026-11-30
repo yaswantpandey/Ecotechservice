@@ -148,7 +148,7 @@ class ProjectsController extends BaseController {
                         'description' => 'Professional home and commercial cleaning services booking platform. Features an easy appointment booking flow, service catalog for residential and deep cleaning packages, and instant WhatsApp booking integration.',
                         'tech_stack'  => 'React, Vite, JavaScript, CSS3, WhatsApp Integration',
                         'category'    => 'website',
-                        'live_url'    => 'https://apnacleanig.in/',
+                        'live_url'    => 'https://apnacleaning.in/',
                         'is_featured' => 1,
                         'is_active'   => 1,
                         'sort_order'  => 2,
@@ -207,7 +207,7 @@ class ProjectsController extends BaseController {
                     $stmt->execute($p);
                 }
             } else {
-                $db->exec("UPDATE projects SET live_url = 'https://apnacleanig.in/' WHERE (slug = 'apna-cleaning' OR title LIKE '%Apna Cleaning%') AND live_url != 'https://apnacleanig.in/'");
+                $db->exec("UPDATE projects SET live_url = 'https://apnacleaning.in/' WHERE (slug = 'apna-cleaning' OR title LIKE '%Apna Cleaning%') AND live_url != 'https://apnacleaning.in/'");
             }
         } catch (\Throwable $e) {
             // Silently ignore if table check fails
