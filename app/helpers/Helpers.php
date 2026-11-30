@@ -125,6 +125,9 @@ function requireAdmin(): void {
     if (!isAdmin()) {
         redirect(url('admin/login'));
     }
+    if (isset($_SESSION['admin_name']) && $_SESSION['admin_name'] === 'Super Admin') {
+        $_SESSION['admin_name'] = 'Yaswant pandey';
+    }
 }
 
 // ── Intern (internship portal) session ───────────────────────────────────

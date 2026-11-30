@@ -60,9 +60,13 @@ def render(content, sources, today=None, lang="en", cover_filename=None):
                 [p for s in b["sections"] for p in s["paragraphs"]])))
     minutes = max(1, round(words / 200))
 
-    toc = "".join(f'<li><a href="#{esc(slug(s["heading"]))}">{esc(s["heading"])}</a></li>' for s in b["sections"])
+    sections = [
+        s for s in b["sections"]
+        if not (s["heading"].strip().lower() == "conclusion" and b.get("conclusion"))
+    ]
+    toc = "".join(f'<li><a href="#{esc(slug(s["heading"]))}">{esc(s["heading"])}</a></li>' for s in sections)
     body = []
-    for s in b["sections"]:
+    for s in sections:
         body.append(f'<section id="{esc(slug(s["heading"]))}"><h2>{esc(s["heading"])}</h2>')
         body += [f"<p>{esc(p)}</p>" for p in s["paragraphs"]]
         if s.get("bullets"):

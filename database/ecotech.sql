@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 -- Default admin: admin@ecotech.com / Admin@123
 INSERT INTO `users` (`name`,`email`,`password`,`role`) VALUES
-('Super Admin','admin@ecotech.com','$2y$12$UuROBJzD6PlJHg8EU38CbexQMLVjGZ8vzKtnk2V/4yUALYP/r8qsW','admin');
+('Yaswant pandey','admin@ecotech.com','$2y$12$UuROBJzD6PlJHg8EU38CbexQMLVjGZ8vzKtnk2V/4yUALYP/r8qsW','admin');
 
 -- -----------------------------------------------------------
 -- Table: services
@@ -87,7 +87,7 @@ INSERT INTO `projects` (`title`,`slug`,`description`,`tech_stack`,`category`,`li
 ('Pandey Reality','pandey-reality','Real-estate website for Pandey Reality showcasing property listings, project galleries and enquiry workflows.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://pandeyreality.com/',1,1),
 ('Apna Cleaning','apna-cleaning','Service-business website for Apna Cleaning with cleaning packages and a quick-contact booking flow.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://apnacleaning.in/',1,2),
 ('Kranti Furniture','kranti-furniture','Furniture retailer website for Kranti Furniture with a product catalogue, categories and enquiry-driven sales.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://krantifurniture.in/',1,3),
-('Yaswant','yaswant','Personal portfolio and professional brand site for Yaswant Kumar, Founder and Technical Director at Ecotech Service.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://yaswant.co.in/',1,4),
+('Yaswant','yaswant','Personal portfolio and professional brand site for Yaswant Pandey, Founder and Technical Director at Ecotech Service.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://yaswant.co.in/',1,4),
 ('Ecotech AI','ecotech-ai','Custom software and enterprise IT solutions website for Ecotech AI covering application development, digitalization and AI, and enterprise IT services.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://ecotech.ai/',1,5),
 ('EcoTech Engineering','ecotech-engineering','Environmental monitoring and industrial instrumentation website for EcoTech Engineering covering OCEMS, CEMS, AAQMS, flow measurement, IoT data connectivity and AMC services.','HTML5, CSS3, JavaScript, PHP, MySQL','website','https://www.ecotechengineering.in/',1,6);
 

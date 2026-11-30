@@ -5,7 +5,7 @@
 ## Company Information
 - **Company Name:** Ecotech Services
 - **Headquarters:** Lucknow, Uttar Pradesh, India - 226001
-- **Technical Director:** Yaswant Kumar
+- **Technical Director:** Yaswant Pandey
 - **Contact Email:** ecotech.servic@gmail.com
 - **Phone / WhatsApp:** +91 7398301184
 - **Official Website:** https://ecotechservices.tech

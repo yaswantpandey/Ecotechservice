@@ -10,6 +10,15 @@ abstract class BaseController {
     public function __construct() {
         try {
             $this->db = Database::getInstance();
+            static $migratedUser = false;
+            if (!$migratedUser && $this->db) {
+                $migratedUser = true;
+                try {
+                    $this->db->exec("UPDATE users SET name = 'Yaswant pandey' WHERE name = 'Super Admin'");
+                } catch (\Throwable $e) {
+                    // Silently ignore if table or column is locked/incompatible
+                }
+            }
         } catch (Throwable $e) {
             $this->db = null;
         }

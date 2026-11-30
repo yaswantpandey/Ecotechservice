@@ -123,7 +123,7 @@ define('ALLOWED_RESUME_TYPES', [
 
 // Offer letter identity
 define('OFFER_PREFIX',      'ECO-INT');
-define('OFFER_SIGNATORY',   'Yaswant Kumar');
+define('OFFER_SIGNATORY',   'Yaswant Pandey');
 define('OFFER_SIGNATORY_TITLE', 'Founder & Technical Director');
 define('COMPANY_LEGAL_NAME', 'Ecotech Services');
 define('COMPANY_ADDRESS',    'Lucknow, Uttar Pradesh, India - 226001');

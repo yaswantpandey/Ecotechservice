@@ -168,8 +168,11 @@ class SitemapController extends BaseController {
         $robots[] = "Disallow: /*?*cat=*";
         $robots[] = "Disallow: /*?*page=*";
         $robots[] = "";
-        $robots[] = "# AI Search Engines";
+        $robots[] = "# AI Search Engines & Crawlers";
         $robots[] = "User-agent: GPTBot";
+        $robots[] = "Allow: /";
+        $robots[] = "";
+        $robots[] = "User-agent: OAI-SearchBot";
         $robots[] = "Allow: /";
         $robots[] = "";
         $robots[] = "User-agent: PerplexityBot";
@@ -178,7 +181,13 @@ class SitemapController extends BaseController {
         $robots[] = "User-agent: ClaudeBot";
         $robots[] = "Allow: /";
         $robots[] = "";
+        $robots[] = "User-agent: Claude-SearchBot";
+        $robots[] = "Allow: /";
+        $robots[] = "";
         $robots[] = "User-agent: Applebot-Extended";
+        $robots[] = "Allow: /";
+        $robots[] = "";
+        $robots[] = "User-agent: Google-Extended";
         $robots[] = "Allow: /";
         $robots[] = "";
         $robots[] = "# Sitemap";
@@ -226,7 +235,7 @@ class SitemapController extends BaseController {
 ## Company Information
 - **Company Name:** Ecotech Services
 - **Headquarters:** Lucknow, Uttar Pradesh, India - 226001
-- **Technical Director:** Yaswant Kumar
+- **Technical Director:** Yaswant Pandey
 - **Contact Email:** ecotech.servic@gmail.com
 - **Phone / WhatsApp:** +91 7398301184
 - **Official Website:** https://ecotechservices.tech

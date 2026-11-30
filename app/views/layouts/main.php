@@ -16,7 +16,7 @@
   <title><?= $resolvedTitle ?></title>
   <meta name="description" content="<?= $resolvedDesc ?>">
   <meta name="keywords" content="<?= $resolvedKeywords ?>">
-  <meta name="author" content="Ecotech Service">
+  <meta name="author" content="<?= !empty($post['author_name']) && $post['author_name'] !== 'Super Admin' ? Security::e($post['author_name']) : 'Yaswant pandey' ?>">
   <meta name="robots" content="<?= !empty($robotsMeta) ? Security::e($robotsMeta) : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' ?>">
   <link rel="canonical" href="<?= Security::e($resolvedCanonicalUrl) ?>">
 
@@ -299,7 +299,13 @@
             "dateModified" => date('c', strtotime($post['updated_at'] ?? $post['published_at'] ?? $post['created_at'])),
             "author" => [
                 "@type" => "Person",
-                "name" => $post['author_name'] ?? 'Ecotech Service Team'
+                "name" => (!empty($post['author_name']) && $post['author_name'] !== 'Super Admin') ? $post['author_name'] : 'Yaswant pandey',
+                "jobTitle" => "Founder & Technical Director",
+                "worksFor" => [
+                    "@type" => "Organization",
+                    "name" => setting('site_name', APP_NAME)
+                ],
+                "url" => url('about')
             ],
             "publisher" => [
                 "@id" => url('#organization')
