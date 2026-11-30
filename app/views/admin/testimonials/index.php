@@ -32,7 +32,14 @@
           <td class="a-right">
             <div class="a-row-actions">
               <a href="<?= url('admin/testimonials/edit?id=' . $t['id']) ?>" class="a-icon-btn" title="Edit" aria-label="Edit testimonial"><i class="fas fa-pen" aria-hidden="true"></i></a>
-              <a href="<?= url('admin/testimonials/delete?id=' . $t['id']) ?>" onclick="return confirm('Delete?')" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete testimonial"><i class="fas fa-trash" aria-hidden="true"></i></a>
+              <form action="<?= url('admin/testimonials/delete') ?>" method="POST" class="inline"
+                    onsubmit="return confirm('Delete?');">
+                <?= Security::csrfField() ?>
+                <input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
+                <button type="submit" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete testimonial">
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              </form>
             </div>
           </td>
         </tr>

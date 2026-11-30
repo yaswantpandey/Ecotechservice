@@ -110,7 +110,11 @@ class BlogController extends \BaseController {
     // ── Delete post ───────────────────────────────────────────
     public function delete(): void {
         requireAdmin();
-        $id = (int)($_GET['id'] ?? 0);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect(url('admin/blog'));
+        }
+        $this->validateCsrf();
+        $id = (int)($_POST['id'] ?? 0);
         $this->db->prepare("DELETE FROM blog_posts WHERE id = ?")->execute([$id]);
         setFlash('success', 'Blog post deleted.');
         redirect(url('admin/blog'));

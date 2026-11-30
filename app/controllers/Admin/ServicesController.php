@@ -57,7 +57,11 @@ class ServicesController extends \BaseController {
 
     public function delete(): void {
         requireAdmin();
-        $this->db->prepare("DELETE FROM services WHERE id=?")->execute([(int)($_GET['id'] ?? 0)]);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect(url('admin/services'));
+        }
+        $this->validateCsrf();
+        $this->db->prepare("DELETE FROM services WHERE id=?")->execute([(int)($_POST['id'] ?? 0)]);
         setFlash('success', 'Service deleted.');
         redirect(url('admin/services'));
     }

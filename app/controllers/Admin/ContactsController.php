@@ -80,7 +80,11 @@ class ContactsController extends \BaseController {
 
     public function delete(): void {
         requireAdmin();
-        $this->db->prepare("DELETE FROM contacts WHERE id=?")->execute([(int)($_GET['id'] ?? 0)]);
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect(url('admin/contacts'));
+        }
+        $this->validateCsrf();
+        $this->db->prepare("DELETE FROM contacts WHERE id=?")->execute([(int)($_POST['id'] ?? 0)]);
         setFlash('success','Message deleted.');
         redirect(url('admin/contacts'));
     }

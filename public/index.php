@@ -86,6 +86,7 @@ $routes = [
     'contact/send'      => ['ContactController',     'send'],
     'blog'              => ['BlogController',         'index'],
     'blog/post'         => ['BlogController',         'post'],
+    'api/blog/publish'  => ['BlogApiController',      'store'],
     'search'            => ['SearchController',       'index'],
     // Events
     'events'                        => ['EventController', 'index'],

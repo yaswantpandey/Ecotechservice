@@ -99,6 +99,9 @@ define('BING_WEBMASTER_API_KEY', $env['BING_WEBMASTER_API_KEY'] ?? '');
 define('INDEXNOW_KEY',            $env['INDEXNOW_KEY'] ?? '');
 define('INDEXNOW_KEY_LOCATION',   $env['INDEXNOW_KEY_LOCATION'] ?? '');
 
+// ── Blog Automation API ──────────────────────────────────────
+define('BLOG_WEBHOOK_TOKEN', $env['BLOG_WEBHOOK_TOKEN'] ?? '');
+
 // ── Upload Limits ─────────────────────────────────────────────
 define('MAX_FILE_SIZE',  5 * 1024 * 1024); // 5 MB
 define('ALLOWED_IMAGE_TYPES', ['image/jpeg','image/png','image/webp','image/gif']);

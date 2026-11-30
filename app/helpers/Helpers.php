@@ -308,7 +308,7 @@ function aggregateRating(): ?array {
         return $cache;
     }
     try {
-        try { $db = Database::getInstance(); } catch (Throwable $e) { $cache[$key] = $default; return $default; }
+        $db = Database::getInstance();
         $stmt = $db->prepare(
             "SELECT COUNT(*) AS cnt, COALESCE(AVG(rating), 0) AS avg
              FROM testimonials

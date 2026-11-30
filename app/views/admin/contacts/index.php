@@ -26,7 +26,14 @@
           <td class="a-right">
             <div class="a-row-actions">
               <a href="<?= url('admin/contacts/view?id=' . $c['id']) ?>" class="a-icon-btn" title="View" aria-label="View"><i class="fas fa-eye"></i></a>
-              <a href="<?= url('admin/contacts/delete?id=' . $c['id']) ?>" onclick="return confirm('Delete message?')" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></a>
+              <form action="<?= url('admin/contacts/delete') ?>" method="POST" class="inline"
+                    onsubmit="return confirm('Delete message?');">
+                <?= Security::csrfField() ?>
+                <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
+                <button type="submit" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete">
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              </form>
             </div>
           </td>
         </tr>

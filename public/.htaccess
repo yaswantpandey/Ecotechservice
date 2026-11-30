@@ -1,4 +1,7 @@
 RewriteEngine On
+# Preserve Authorization header for API Bearer auth on Apache/FastCGI
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 # RewriteBase not needed and breaks subfolder deployments (e.g. /Ecotechservice/public/)
 
 # Canonical HTTPS and Apex domain enforcement (Production only)

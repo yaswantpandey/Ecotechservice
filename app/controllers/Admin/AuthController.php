@@ -73,7 +73,12 @@ class AuthController extends \BaseController {
     }
 
     public function logout(): void {
-        session_destroy();
+        unset(
+            $_SESSION['admin_id'],
+            $_SESSION['admin_name'],
+            $_SESSION['admin_role']
+        );
+        session_regenerate_id(true);
         redirect(url('admin/login'));
     }
 }

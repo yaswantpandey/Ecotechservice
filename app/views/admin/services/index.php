@@ -29,7 +29,14 @@
           <td class="a-right">
             <div class="a-row-actions">
               <a href="<?= url('admin/services/edit?id=' . $s['id']) ?>" class="a-icon-btn" title="Edit" aria-label="Edit service"><i class="fas fa-pen" aria-hidden="true"></i></a>
-              <a href="<?= url('admin/services/delete?id=' . $s['id']) ?>" onclick="return confirm('Delete this service?')" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete service"><i class="fas fa-trash" aria-hidden="true"></i></a>
+              <form action="<?= url('admin/services/delete') ?>" method="POST" class="inline"
+                    onsubmit="return confirm('Delete this service?');">
+                <?= Security::csrfField() ?>
+                <input type="hidden" name="id" value="<?= (int) $s['id'] ?>">
+                <button type="submit" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete service">
+                  <i class="fas fa-trash" aria-hidden="true"></i>
+                </button>
+              </form>
             </div>
           </td>
         </tr>

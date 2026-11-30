@@ -117,6 +117,13 @@ jobs:
             **/public/uploads/**
             database/**
             scratch/**
+            automation/**
+            cybersecurityAivideo/**
+            audit_scripts/**
+            ecotechservices.tech-audit/**
+            live_home2.html
+            live__llms_txt
+            package-lock.json
             .cortex/**
             .github/**
             README.md

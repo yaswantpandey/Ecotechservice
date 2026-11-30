@@ -16,9 +16,14 @@
 
           <div class="a-form-actions mt-6">
             <a href="mailto:<?= Security::e($contact['email']) ?>" class="s-btn--line s-btn--sm"><i class="fas fa-envelope"></i>Open in mail app</a>
-            <a href="<?= url('admin/contacts/delete?id=' . $contact['id']) ?>" onclick="return confirm('Delete this message?')" class="s-btn s-btn--danger s-btn--sm">
-              <i class="fas fa-trash"></i>Delete
-            </a>
+            <form action="<?= url('admin/contacts/delete') ?>" method="POST" class="inline"
+                  onsubmit="return confirm('Delete this message?');">
+              <?= Security::csrfField() ?>
+              <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
+              <button type="submit" class="s-btn s-btn--danger s-btn--sm">
+                <i class="fas fa-trash" aria-hidden="true"></i>Delete
+              </button>
+            </form>
           </div>
         </div>
       </div>

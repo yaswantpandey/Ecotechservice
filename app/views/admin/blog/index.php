@@ -72,11 +72,14 @@
                  class="a-icon-btn" title="Edit" aria-label="Edit post">
                 <i class="fas fa-pen" aria-hidden="true"></i>
               </a>
-              <a href="<?= url('admin/blog/delete?id=' . $p['id']) ?>"
-                 class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete post"
-                 onclick="return confirm('Delete this post? This cannot be undone.')">
-                <i class="fas fa-trash-alt" aria-hidden="true"></i>
-              </a>
+              <form action="<?= url('admin/blog/delete') ?>" method="POST" class="inline"
+                    onsubmit="return confirm('Delete this post? This cannot be undone.');">
+                <?= Security::csrfField() ?>
+                <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+                <button type="submit" class="a-icon-btn a-icon-btn--danger" title="Delete" aria-label="Delete post">
+                  <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                </button>
+              </form>
             </div>
           </td>
         </tr>

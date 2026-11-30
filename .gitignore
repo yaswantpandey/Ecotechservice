@@ -19,3 +19,29 @@ live_pages/*
 /storage/resumes/*
 !/storage/resumes/.gitkeep
 !/storage/resumes/.htaccess
+
+# Python / trend_automation runtime, caches & secrets
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+credentials.json
+token.json
+automation/trend_automation.zip
+/automation/ANTIGRAVITY_PROMPT.md
+/automation/publish.py
+automation/**/output/
+automation/**/test_output/
+automation/**/logs/
+automation/**/history.json
+
+# Large media, archives, logs & unrelated local video workspace
+/cybersecurityAivideo/
+*.mp4
+*.mp3
+*.wav
+*.zip
+*.log
+*.tmp
+*.bak
