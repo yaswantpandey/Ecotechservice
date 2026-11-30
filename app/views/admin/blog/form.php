@@ -11,23 +11,17 @@
     </h2>
   </div>
 
-  <!-- TinyMCE CDN (Rich Text Editor) -->
-  <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
-  <script>
-    tinymce.init({
-      selector: '#body',
-      plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount',
-      toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat',
-      skin: 'oxide',
-      content_css: 'default',
-      height: 420,
-      promotion: false,
-      branding: false,
-      setup: function(editor) {
-        editor.on('change', function() { editor.save(); });
-      }
-    });
-  </script>
+  <!-- Self-contained HTML editor (no external API key / license lock) -->
+  <style>
+    .b-ed-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border:1px solid var(--rule);border-bottom:0;background:rgba(255,255,255,.02)}
+    .b-ed-btn{padding:4px 10px;font-size:.78rem;line-height:1.4;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+    .b-ed-btn:hover,.b-ed-btn.is-active{border-color:var(--accent,#e85d04);color:var(--accent,#e85d04)}
+    .b-ed-preview{min-height:300px;padding:16px;border:1px solid var(--rule);overflow:auto;line-height:1.7}
+    .b-ed-preview h2{font-size:1.35rem;margin:1.25rem 0 .5rem;font-weight:700}
+    .b-ed-preview h3{font-size:1.1rem;margin:1rem 0 .4rem;font-weight:600}
+    .b-ed-preview p{margin:0 0 .85rem}
+    .b-ed-preview ul,.b-ed-preview ol{padding-left:1.3rem;margin:0 0 .85rem}
+  </style>
 
   <form action="<?= url($post ? 'admin/blog/update' : 'admin/blog/store') ?>"
         method="POST" enctype="multipart/form-data">
@@ -56,8 +50,20 @@
 
           <div class="s-field a-span-2">
             <label for="body" class="s-label">Content <span class="s-req">*</span></label>
+            <div class="b-ed-bar" role="toolbar" aria-label="Formatting tools">
+              <button type="button" class="b-ed-btn" data-wrap="&lt;h2&gt;|&lt;/h2&gt;">H2</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;h3&gt;|&lt;/h3&gt;">H3</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;p&gt;|&lt;/p&gt;">P</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;strong&gt;|&lt;/strong&gt;">Bold</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;em&gt;|&lt;/em&gt;">Italic</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;ul&gt;&#10;  &lt;li&gt;|&lt;/li&gt;&#10;&lt;/ul&gt;">List</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;a href=&quot;https://&quot; rel=&quot;noopener&quot;&gt;|&lt;/a&gt;">Link</button>
+              <button type="button" class="b-ed-btn" data-wrap="&lt;code&gt;|&lt;/code&gt;">Code</button>
+              <button type="button" id="bodyPreviewToggle" class="b-ed-btn" style="margin-left:auto">Preview</button>
+            </div>
             <textarea name="body" id="body" required
-                      class="s-textarea" style="min-height:300px"><?= htmlspecialchars($post['body'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                      class="s-textarea" style="min-height:320px;font-family:ui-monospace,Consolas,monospace;font-size:.88rem"><?= htmlspecialchars($post['body'] ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+            <div id="bodyPreview" class="b-ed-preview hidden"></div>
           </div>
         </div>
 
@@ -156,4 +162,40 @@
       reader.readAsDataURL(input.files[0]);
     }
   }
+
+  // Self-contained HTML editor toolbar & preview toggle
+  (function initBodyEditor() {
+    const ta = document.getElementById('body');
+    const preview = document.getElementById('bodyPreview');
+    const toggleBtn = document.getElementById('bodyPreviewToggle');
+    if (!ta) return;
+
+    document.querySelectorAll('.b-ed-btn[data-wrap]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [before, after] = btn.dataset.wrap.split('|');
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        const selected = ta.value.slice(start, end) || 'text';
+        ta.value = ta.value.slice(0, start) + before + selected + after + ta.value.slice(end);
+        ta.focus();
+        ta.setSelectionRange(start + before.length, start + before.length + selected.length);
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      const showingPreview = !preview.classList.contains('hidden');
+      if (showingPreview) {
+        preview.classList.add('hidden');
+        ta.classList.remove('hidden');
+        toggleBtn.classList.remove('is-active');
+        toggleBtn.textContent = 'Preview';
+      } else {
+        preview.innerHTML = ta.value;
+        ta.classList.add('hidden');
+        preview.classList.remove('hidden');
+        toggleBtn.classList.add('is-active');
+        toggleBtn.textContent = 'Edit HTML';
+      }
+    });
+  })();
 </script>
