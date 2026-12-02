@@ -304,3 +304,21 @@ def test_youtube_upload_updates_blog_html_and_publish_payload(tmp_path):
     assert 'id="watch-video"' not in sent["html"]
 
 
+def test_elevenlabs_tts_uses_official_sdk_and_default_voice(tmp_path):
+    assert video.config.ELEVENLABS_VOICE_ID == "kLhAstPcnnPxqzk6gS5i"
+    out_mp3 = tmp_path / "short_voice.mp3"
+    fake_client = MagicMock()
+    fake_client.text_to_speech.convert.return_value = [b"ID3" + b"\x00" * 1500]
+    with patch.object(video.config, "ELEVENLABS_API_KEY", "dummy-key"), \
+         patch.object(video.config, "ELEVENLABS_VOICE_ID", "kLhAstPcnnPxqzk6gS5i"), \
+         patch("elevenlabs.ElevenLabs", return_value=fake_client) as cls_mock:
+        ok = video._tts_elevenlabs("Short video narration test.", out_mp3)
+
+    assert ok is True
+    assert out_mp3.exists() and out_mp3.stat().st_size > 1000
+    cls_mock.assert_called_once_with(api_key="dummy-key")
+    call_kwargs = fake_client.text_to_speech.convert.call_args.kwargs
+    assert call_kwargs["voice_id"] == "kLhAstPcnnPxqzk6gS5i"
+    assert call_kwargs["text"] == "Short video narration test."
+
+

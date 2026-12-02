@@ -200,31 +200,27 @@ async def _edge(text, voice, path):
 
 
 def _tts_elevenlabs(text, path):
-    """Synthesize speech via ElevenLabs REST API. Returns True on success."""
-    import requests
+    """Synthesize speech for short video narration via the official ElevenLabs SDK."""
+    from elevenlabs import ElevenLabs, VoiceSettings
 
     if not config.ELEVENLABS_API_KEY:
         return False
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{config.ELEVENLABS_VOICE_ID}"
-    r = requests.post(
-        url,
-        headers={
-            "xi-api-key": config.ELEVENLABS_API_KEY,
-            "accept": "audio/mpeg",
-            "content-type": "application/json",
-        },
-        params={"output_format": "mp3_44100_128"},
-        json={
-            "text": text,
-            "model_id": config.ELEVENLABS_MODEL_ID,
-            "voice_settings": {"stability": 0.45, "similarity_boost": 0.75},
-        },
-        timeout=60,
+    client = ElevenLabs(api_key=config.ELEVENLABS_API_KEY)
+    audio = client.text_to_speech.convert(
+        text=text,
+        voice_id=config.ELEVENLABS_VOICE_ID,
+        model_id=config.ELEVENLABS_MODEL_ID,
+        output_format="mp3_44100_128",
+        voice_settings=VoiceSettings(
+            stability=0.45,
+            similarity_boost=0.75,
+        ),
     )
-    if r.status_code == 200 and len(r.content) > 1000:
-        Path(path).write_bytes(r.content)
+    data = b"".join(audio)
+    if len(data) > 1000:
+        Path(path).write_bytes(data)
         return True
-    raise RuntimeError(f"ElevenLabs HTTP {r.status_code}: {r.text[:160]}")
+    raise RuntimeError("ElevenLabs returned empty or truncated audio")
 
 
 def tts(text, path):
