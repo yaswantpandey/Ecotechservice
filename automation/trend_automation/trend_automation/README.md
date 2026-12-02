@@ -35,18 +35,29 @@ python main.py --once                    full run
 python main.py --once --topic "your topic"
 python main.py --loop --every-hours 24   keep running
 python main.py --once --upload-drive     also copy the folder to Google Drive
+python main.py --once --upload-youtube   also upload video.mp4 to YouTube & link it in the post
 ```
 **Daily schedule without leaving a terminal open**
 - Windows: Task Scheduler, action `python main.py --once`, start in this folder.
 - Linux or Mac: `0 7 * * * cd /path/to/trend_automation && python main.py --once`
 
+## Upload video to YouTube & attach link to the blog post
+1. Enable **YouTube Data API v3** in Google Cloud Console and download a Desktop OAuth client JSON as `client_secrets.json` (or `credentials.json`) inside this folder (or set `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, and `YOUTUBE_REFRESH_TOKEN` in `.env`).
+2. Authorize once: `python youtube_upload.py --auth`
+3. Upload & link into an output folder or while publishing:
+```
+python youtube_upload.py output/<folder> --privacy public
+python publish.py output/<folder> --target ecotech --upload-youtube --status publish
+```
+
 ## Publish the blog to your website (after you review)
 ```
-python publish.py output/<folder> --target wordpress             saves a draft through the WordPress REST API
-python publish.py output/<folder> --target git --push            copies blog.html into your site repo, commits, pushes
-python publish.py output/<folder> --target webhook               sends JSON to your own endpoint
+python publish.py output/<folder> --target ecotech --upload-youtube   uploads video to YouTube & saves post to Ecotech DB
+python publish.py output/<folder> --target wordpress                  saves a draft through the WordPress REST API
+python publish.py output/<folder> --target git --push                 copies blog.html into your site repo, commits, pushes
+python publish.py output/<folder> --target webhook                    sends JSON to your own endpoint
 ```
-Fill only the matching values in `.env`. It shows any unverified numbers, then asks you to type PUBLISH. Posts go up as drafts unless you pass `--status publish`. For the git target, add the new page to your blog index if your site does not build the list itself. The video is not posted by this tool: upload `video.mp4` and `captions.srt` yourself.
+Fill only the matching values in `.env`. It shows any unverified numbers, then asks you to type PUBLISH. Posts go up as drafts unless you pass `--status publish`. When `youtube.json` exists (or `--upload-youtube` / `--youtube-url` is passed), the YouTube link and embed are automatically attached to the published post and `VideoObject` schema.
 
 ## One folder with your own video generator
 Keep this project and your video generator in one workspace. The only connection point is `video.build(content, out_dir)` in `video.py`: it receives the writer JSON and must write `video.mp4` (and optionally `captions.srt`) into `out_dir`. Replace its body with a call to your generator and nothing else changes.

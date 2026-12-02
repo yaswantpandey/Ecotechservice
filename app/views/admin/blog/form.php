@@ -137,6 +137,17 @@
             <p class="s-help">JPEG · PNG · WebP — max 5 MB</p>
           </div>
         </div>
+
+        <div class="a-card">
+          <div class="a-card-head"><h2>YouTube video</h2></div>
+          <div class="a-card-pad">
+            <label for="youtube_url" class="s-label">YouTube video URL</label>
+            <input type="url" id="youtube_url" name="youtube_url"
+                   value="<?= Security::e($post['youtube_url'] ?? '') ?>"
+                   class="s-input" placeholder="https://youtu.be/... or youtube.com/watch?v=...">
+            <p class="s-help">Optional — embeds the video player &amp; watch link on this post.</p>
+          </div>
+        </div>
       </div>
     </div>
   </form>

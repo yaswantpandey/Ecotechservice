@@ -403,3 +403,58 @@ function submitIndexNow(string|array $urls): array {
         'message'    => $isOk ? 'URLs submitted successfully to IndexNow' : "IndexNow returned HTTP {$httpCode}: {$response}"
     ];
 }
+
+/**
+ * Extract an 11-character YouTube video ID from watch, short, shorts, or embed URLs.
+ */
+function extractYoutubeId(?string $url): ?string {
+    $url = trim((string) $url);
+    if ($url === '') {
+        return null;
+    }
+    if (preg_match('~(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|embed/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})~i', $url, $m)) {
+        return $m[1];
+    }
+    return null;
+}
+
+/**
+ * Normalize a YouTube URL to canonical https://youtu.be/<id> form, or return null if invalid.
+ */
+function normalizeYoutubeUrl(?string $url): ?string {
+    $id = extractYoutubeId($url);
+    return $id !== null ? 'https://youtu.be/' . $id : null;
+}
+
+/**
+ * Resolve a blog post's YouTube URL from its dedicated column or embedded body content.
+ */
+function postYoutubeUrl(array $post): ?string {
+    $direct = normalizeYoutubeUrl($post['youtube_url'] ?? '');
+    if ($direct !== null) {
+        return $direct;
+    }
+    $body = (string) ($post['body'] ?? '');
+    return $body !== '' ? normalizeYoutubeUrl($body) : null;
+}
+
+/**
+ * Render an editorial responsive YouTube embed + direct watch link fragment for fallback HTML embedding.
+ */
+function youtubeSectionHtml(string $youtubeUrl, string $title = 'Video briefing'): string {
+    $id = extractYoutubeId($youtubeUrl);
+    if ($id === null) {
+        return '';
+    }
+    $watchUrl = 'https://youtu.be/' . $id;
+    $embedUrl = 'https://www.youtube.com/embed/' . $id;
+    $safeTitle = Security::e($title ?: 'Video briefing');
+    return '<section id="watch-video"><h2>Watch the video summary</h2>'
+         . '<div class="video-box"><div class="video-frame" style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin-bottom:10px">'
+         . '<iframe src="' . Security::e($embedUrl) . '" title="' . $safeTitle . '" '
+         . 'style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" '
+         . 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+         . 'allowfullscreen loading="lazy"></iframe></div>'
+         . '<p><a href="' . Security::e($watchUrl) . '" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>'
+         . '</div></section>';
+}

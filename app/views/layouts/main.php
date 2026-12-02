@@ -285,7 +285,12 @@
     }
 
     if (!empty($post) && ($ogType ?? '') === 'article') {
-        $schemaGraph[] = [
+        $postYtUrl = postYoutubeUrl($post);
+        $postYtId  = extractYoutubeId($postYtUrl);
+        $postThumb = !empty($post['thumbnail']) ? uploadUrl($post['thumbnail']) : url('assets/img/logo.png');
+        $postDate  = date('c', strtotime($post['published_at'] ?? $post['created_at']));
+
+        $articleSchema = [
             "@type" => "BlogPosting",
             "@id" => $resolvedCanonicalUrl . "#article",
             "isPartOf" => [
@@ -295,7 +300,7 @@
             "description" => $metaDescription ?? '',
             "inLanguage" => "en-US",
             "mainEntityOfPage" => $resolvedCanonicalUrl,
-            "datePublished" => date('c', strtotime($post['published_at'] ?? $post['created_at'])),
+            "datePublished" => $postDate,
             "dateModified" => date('c', strtotime($post['updated_at'] ?? $post['published_at'] ?? $post['created_at'])),
             "author" => [
                 "@type" => "Person",
@@ -310,8 +315,29 @@
             "publisher" => [
                 "@id" => url('#organization')
             ],
-            "image" => !empty($post['thumbnail']) ? uploadUrl($post['thumbnail']) : url('assets/img/logo.png')
+            "image" => $postThumb
         ];
+
+        if ($postYtId !== null) {
+            $articleSchema["video"] = [
+                "@id" => $resolvedCanonicalUrl . "#video"
+            ];
+            $schemaGraph[] = [
+                "@type" => "VideoObject",
+                "@id" => $resolvedCanonicalUrl . "#video",
+                "name" => $post['title'],
+                "description" => $metaDescription ?: ($post['excerpt'] ?? $post['title']),
+                "thumbnailUrl" => "https://i.ytimg.com/vi/" . $postYtId . "/hqdefault.jpg",
+                "uploadDate" => $postDate,
+                "embedUrl" => "https://www.youtube.com/embed/" . $postYtId,
+                "contentUrl" => $postYtUrl,
+                "publisher" => [
+                    "@id" => url('#organization')
+                ],
+            ];
+        }
+
+        $schemaGraph[] = $articleSchema;
     }
 
     if (!empty($page)) {

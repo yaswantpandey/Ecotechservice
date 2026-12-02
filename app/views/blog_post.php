@@ -30,9 +30,38 @@
     <div class="s-grid mt-12">
       <!-- Body (rendered HTML from rich editor) -->
       <div class="s-prose" style="grid-column:span 8">
+        <?php
+          $ytUrl = postYoutubeUrl($post);
+          $ytId  = extractYoutubeId($ytUrl);
+          $bodyHasEmbed = $ytId !== null && (
+              str_contains((string) $post['body'], 'youtube.com/embed/' . $ytId)
+              || str_contains((string) $post['body'], 'id="watch-video"')
+          );
+        ?>
+        <?php if ($ytId !== null && !$bodyHasEmbed): ?>
+        <section id="watch-video" style="margin-bottom:2rem">
+          <h2>Watch the video summary</h2>
+          <div style="border:1px solid var(--rule);padding:12px;margin-top:.75rem">
+            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin-bottom:10px">
+              <iframe src="https://www.youtube.com/embed/<?= Security::e($ytId) ?>"
+                      title="<?= Security::e($post['title']) ?>"
+                      style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowfullscreen loading="lazy"></iframe>
+            </div>
+            <p style="margin:0"><a class="s-link" href="<?= Security::e($ytUrl) ?>" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i> Watch on YouTube</a></p>
+          </div>
+        </section>
+        <?php endif; ?>
         <?= $post['body'] ?>
       </div>
       <aside style="grid-column:span 4">
+        <?php if (!empty($ytUrl)): ?>
+        <p class="s-eyebrow">Video</p>
+        <p class="mt-3 mb-8">
+          <a class="s-link" href="<?= Security::e($ytUrl) ?>" target="_blank" rel="noopener noreferrer"><i class="fab fa-youtube" aria-hidden="true"></i> Watch on YouTube</a>
+        </p>
+        <?php endif; ?>
         <p class="s-eyebrow">Share</p>
         <ul class="mt-3 space-y-2">
           <li><a class="s-link" href="https://twitter.com/intent/tweet?text=<?= urlencode($post['title']) ?>&url=<?= urlencode(url('blog/post?slug=' . $post['slug'])) ?>" target="_blank" rel="noopener"><i class="fab fa-twitter" aria-hidden="true"></i> Twitter</a></li>

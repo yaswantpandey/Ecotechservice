@@ -27,7 +27,8 @@ final class BlogPublisher {
         $isPublished = ($status === 'publish') ? 1 : 0;
         $publishedAt = $isPublished ? date('Y-m-d H:i:s') : null;
 
-        $thumbnail = self::normalizeThumbnail((string) ($data['thumbnail'] ?? ''));
+        $thumbnail  = self::normalizeThumbnail((string) ($data['thumbnail'] ?? ''));
+        $youtubeUrl = normalizeYoutubeUrl((string) ($data['youtube_url'] ?? ''));
 
         $rawKeywords = $data['keywords'] ?? '';
         if (is_array($rawKeywords)) {
@@ -78,6 +79,19 @@ final class BlogPublisher {
         ];
 
         $existingCols = self::tableColumns($db, 'blog_posts');
+        if (!in_array('youtube_url', $existingCols, true)) {
+            try {
+                $db->exec("ALTER TABLE `blog_posts` ADD COLUMN `youtube_url` VARCHAR(255) DEFAULT NULL AFTER `thumbnail`");
+                $existingCols[] = 'youtube_url';
+            } catch (Throwable $e) {
+                // Shared host may disallow ALTER TABLE; fallback embeds cleanly in body below.
+            }
+        }
+        if (in_array('youtube_url', $existingCols, true)) {
+            $columns['youtube_url'] = $youtubeUrl;
+        } elseif ($youtubeUrl !== null && extractYoutubeId($columns['body']) === null) {
+            $columns['body'] = youtubeSectionHtml($youtubeUrl, $columns['title']) . "\n" . $columns['body'];
+        }
         if (in_array('meta_title', $existingCols, true)) {
             $columns['meta_title'] = $metaTitle ?: null;
         }
@@ -105,11 +119,12 @@ final class BlogPublisher {
         }
 
         return [
-            'id'        => $id,
-            'slug'      => $slug,
-            'thumbnail' => $thumbnail,
-            'status'    => $isPublished ? 'publish' : 'draft',
-            'url'       => $isPublished ? url('blog/post?slug=' . urlencode($slug)) : url('admin/blog/edit?id=' . $id),
+            'id'          => $id,
+            'slug'        => $slug,
+            'thumbnail'   => $thumbnail,
+            'youtube_url' => $youtubeUrl,
+            'status'      => $isPublished ? 'publish' : 'draft',
+            'url'         => $isPublished ? url('blog/post?slug=' . urlencode($slug)) : url('admin/blog/edit?id=' . $id),
         ];
     }
 

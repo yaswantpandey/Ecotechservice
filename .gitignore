@@ -27,7 +27,10 @@ __pycache__/
 *.pyc
 *.pyo
 credentials.json
+client_secrets.json
+client_secret*.json
 token.json
+youtube_token.json
 automation/trend_automation.zip
 /automation/ANTIGRAVITY_PROMPT.md
 /automation/publish.py

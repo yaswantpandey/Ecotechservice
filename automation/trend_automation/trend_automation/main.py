@@ -113,14 +113,27 @@ def run_once(args):
     (out / "caption.txt").write_text(caption_text(content), encoding="utf-8")
     (out / "review.md").write_text(review_text(content, sources, unmatched), encoding="utf-8")
 
+    video_built = False
     if not args.no_video:
         print("Building video...")
         try:
             video.build(content, out)
+            video_built = (out / "video.mp4").exists()
         except Exception as e:
             print(f"Video build failed (earlier outputs preserved in {out}): {e}")
         finally:
             shutil.rmtree(out / "_work", ignore_errors=True)
+
+    youtube_url = ""
+    if video_built and (args.upload_youtube or config.AUTO_UPLOAD_YOUTUBE):
+        print("Uploading video to YouTube...")
+        try:
+            import youtube_upload
+            yt_res = youtube_upload.upload_output(out, privacy=args.youtube_privacy)
+            youtube_url = yt_res["url"]
+            print(f"YouTube video: {youtube_url}")
+        except Exception as e:
+            print(f"YouTube upload failed (outputs preserved in {out}): {e}")
 
     if args.upload_drive:
         try:
@@ -129,7 +142,10 @@ def run_once(args):
         except Exception as e:
             print(f"Drive upload failed (outputs preserved in {out}): {e}")
 
-    history.append({"date": datetime.now().isoformat(timespec="seconds"), "topic": entry["title"], "folder": str(out)})
+    hist_entry = {"date": datetime.now().isoformat(timespec="seconds"), "topic": entry["title"], "folder": str(out)}
+    if youtube_url:
+        hist_entry["youtube_url"] = youtube_url
+    history.append(hist_entry)
     HISTORY.write_text(json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nDone: {out}\nOpen review.md and check the facts before you post anything.")
     if unmatched:
@@ -147,6 +163,8 @@ def main():
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--no-image", action="store_true")
     ap.add_argument("--upload-drive", action="store_true")
+    ap.add_argument("--upload-youtube", action="store_true")
+    ap.add_argument("--youtube-privacy", choices=["public", "unlisted", "private"], default=None)
     args = ap.parse_args()
     if not args.dry_run and not config.GEMINI_API_KEY:
         sys.exit("Set GEMINI_API_KEY in .env")

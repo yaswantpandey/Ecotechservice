@@ -186,6 +186,7 @@ CREATE TABLE IF NOT EXISTS `blog_posts` (
   `excerpt`     TEXT         DEFAULT NULL,
   `body`        LONGTEXT     NOT NULL,
   `thumbnail`   VARCHAR(255) DEFAULT NULL,
+  `youtube_url` VARCHAR(255) DEFAULT NULL COMMENT 'Optional YouTube video or Shorts URL',
   `is_published`TINYINT(1)   NOT NULL DEFAULT 0,
   `published_at`TIMESTAMP    NULL DEFAULT NULL,
   `meta_title`       VARCHAR(255) DEFAULT NULL COMMENT 'Optional SEO title; falls back to post title',

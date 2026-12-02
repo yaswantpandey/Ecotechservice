@@ -39,6 +39,17 @@ OUTPUT_DIR = Path(env("OUTPUT_DIR", "output"))
 FONT_PATH = env("FONT_PATH")
 DRIVE_FOLDER_ID = env("DRIVE_FOLDER_ID")
 
+# Optional YouTube Data API v3 upload automation
+YOUTUBE_CLIENT_SECRETS = env("YOUTUBE_CLIENT_SECRETS", "client_secrets.json")
+YOUTUBE_TOKEN_FILE = env("YOUTUBE_TOKEN_FILE", "youtube_token.json")
+YOUTUBE_CLIENT_ID = env("YOUTUBE_CLIENT_ID")
+YOUTUBE_CLIENT_SECRET = env("YOUTUBE_CLIENT_SECRET")
+YOUTUBE_REFRESH_TOKEN = env("YOUTUBE_REFRESH_TOKEN")
+YOUTUBE_PRIVACY_STATUS = env("YOUTUBE_PRIVACY_STATUS", "public").lower() or "public"
+YOUTUBE_CATEGORY_ID = env("YOUTUBE_CATEGORY_ID", "28")
+YOUTUBE_SHORTS = env("YOUTUBE_SHORTS", "true").lower() in ("1", "true", "yes", "on")
+AUTO_UPLOAD_YOUTUBE = env("AUTO_UPLOAD_YOUTUBE", "false").lower() in ("1", "true", "yes", "on")
+
 LANGUAGE_NAME = {"en": "English", "hi": "Hindi (Devanagari script)"}.get(LANG_CODE, "English")
 
 # Palette used by the blog and the video: solid colours only, one accent.

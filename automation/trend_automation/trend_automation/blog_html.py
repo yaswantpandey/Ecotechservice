@@ -5,6 +5,7 @@ import re
 from datetime import date
 
 import config
+from youtube_upload import extract_youtube_id
 
 
 def esc(s):
@@ -36,16 +37,25 @@ nav.toc ol{{margin:0}}
 table{{width:100%;border-collapse:collapse;margin:0 0 18px}}
 th,td{{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}}
 th{{color:var(--muted);font-weight:600;width:55%}} td{{font-weight:700}}
+.video-box{{margin:0 0 18px;border:1px solid var(--line);padding:12px}}
+.video-frame{{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;margin-bottom:10px}}
+.video-frame iframe{{position:absolute;top:0;left:0;width:100%;height:100%;border:0}}
 .note{{color:var(--muted);font-size:.95rem;border-top:1px solid var(--line);margin-top:56px;padding-top:16px}}
 footer{{color:var(--muted);font-size:.95rem;margin-top:40px}}
 """
 
 
-def render(content, sources, today=None, lang="en", cover_filename=None):
+def render(content, sources, today=None, lang="en", cover_filename=None, youtube_url=None):
     b = content["blog"]
     today = today or date.today().isoformat()
     url = f"{config.SITE_URL}/{content.get('slug', slug(b['title']))}.html" if config.SITE_URL else ""
     cover_url = f"{config.SITE_URL}/{cover_filename}" if (config.SITE_URL and cover_filename) else ""
+
+    raw_yt = youtube_url or (content.get("youtube") or {}).get("url") or ""
+    yt_id = extract_youtube_id(raw_yt)
+    yt_watch = f"https://youtu.be/{yt_id}" if yt_id else ""
+    yt_embed = f"https://www.youtube.com/embed/{yt_id}" if yt_id else ""
+
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": b["title"],
           "description": b["meta_description"], "datePublished": today, "dateModified": today,
           "inLanguage": lang, "author": {"@type": "Person", "name": config.BRAND},
@@ -54,6 +64,16 @@ def render(content, sources, today=None, lang="en", cover_filename=None):
         ld["mainEntityOfPage"] = url
     if cover_url:
         ld["image"] = cover_url
+    if yt_id:
+        ld["video"] = {
+            "@type": "VideoObject",
+            "name": (content.get("video") or {}).get("title") or b["title"],
+            "description": b["meta_description"],
+            "thumbnailUrl": f"https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg",
+            "uploadDate": today,
+            "embedUrl": yt_embed,
+            "contentUrl": yt_watch,
+        }
     ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
 
     words = len(re.findall(r"\w+", " ".join([b["intro"], b["conclusion"]] +
@@ -82,6 +102,16 @@ def render(content, sources, today=None, lang="en", cover_filename=None):
         f'<figure style="margin:0 0 28px"><img src="{esc(cover_filename)}" alt="{esc(b["title"])}" '
         f'width="1200" height="750" style="display:block;width:100%;height:auto;border:1px solid var(--line)"></figure>'
         if cover_filename else ""
+    )
+    video_sec = (
+        f'<section id="watch-video"><h2>Watch the video summary</h2>'
+        f'<div class="video-box"><div class="video-frame">'
+        f'<iframe src="{esc(yt_embed)}" title="{esc(b["title"])}" '
+        f'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" '
+        f'allowfullscreen loading="lazy"></iframe></div>'
+        f'<p><a href="{esc(yt_watch)}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>'
+        f'</div></section>'
+        if yt_id else ""
     )
     return f"""<!DOCTYPE html>
 <html lang="{esc(lang)}">
@@ -113,6 +143,7 @@ def render(content, sources, today=None, lang="en", cover_filename=None):
 <p class="lead">{esc(b['intro'])}</p>
 <nav class="toc" aria-label="Contents"><p>Contents</p><ol>{toc}</ol></nav>
 {''.join(body)}
+{video_sec}
 <section id="key-facts"><h2>Key facts</h2><table><tbody>{facts}</tbody></table></section>
 <section id="faq"><h2>Frequently asked questions</h2>{faq}</section>
 <section id="conclusion"><h2>Conclusion</h2><p>{esc(b['conclusion'])}</p></section>

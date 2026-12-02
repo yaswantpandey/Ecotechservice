@@ -26,6 +26,7 @@ from pathlib import Path
 import requests
 
 import config
+import youtube_upload
 
 
 def load(folder):
@@ -37,12 +38,14 @@ def load(folder):
     return folder, content, html
 
 
-def article_fragment(html):
+def article_fragment(html, strip_video=False):
     """Body only (no <style>, no page shell, no duplicate H1 header or relative cover figure), so a CMS theme can style it."""
     m = re.search(r"<article>(.*)</article>", html, re.S)
     frag = m.group(1) if m else html
     frag = re.sub(r"<header>.*?</header>", "", frag, count=1, flags=re.S)
     frag = re.sub(r'<figure[^>]*>\s*<img[^>]*src=["\']cover\.(?:png|jpe?g|webp)["\'][^>]*>\s*</figure>', "", frag, count=1, flags=re.S | re.I)
+    if strip_video:
+        frag = re.sub(r'<section id="watch-video">.*?</section>', "", frag, count=1, flags=re.S | re.I)
     return frag.strip()
 
 
@@ -103,17 +106,21 @@ def _ecotech_site_root():
     return None
 
 
-def _find_cover(folder):
-    for name in ("cover.png", "cover.jpg", "cover.jpeg", "cover.webp"):
-        p = folder / name
-        if p.exists():
-            return p
-    return None
+def _resolve_youtube_url(content, folder=None, override_url=None):
+    if override_url:
+        return youtube_upload.normalize_youtube_url(override_url) or override_url.strip()
+    if folder:
+        info = youtube_upload.load_uploaded_info(Path(folder))
+        if info and info.get("url"):
+            return info["url"]
+    yt = content.get("youtube") or {}
+    return yt.get("url") or ""
 
 
-def to_ecotech(content, html, status, folder=None, update=False):
+def to_ecotech(content, html, status, folder=None, update=False, youtube_url=None):
     b = content["blog"]
     slug_val = re.sub(r"[^a-z0-9-]+", "-", (content.get("slug") or b["title"]).lower()).strip("-") or "post"
+    yt_url = _resolve_youtube_url(content, folder=folder, override_url=youtube_url)
     payload = {
         "title": b["title"],
         "slug": slug_val,
@@ -122,10 +129,11 @@ def to_ecotech(content, html, status, folder=None, update=False):
         "keywords": [config.BRAND] + b.get("keywords", []),
         "status": status,
         "update": bool(update),
-        "html": article_fragment(html),
+        "youtube_url": yt_url,
+        "html": article_fragment(html, strip_video=bool(yt_url)),
     }
 
-    cover = _find_cover(Path(folder)) if folder else None
+    cover = youtube_upload._find_cover(Path(folder)) if folder else None
 
     token = config.env("ECOTECH_API_TOKEN") or config.env("BLOG_WEBHOOK_TOKEN")
     if token:
@@ -232,12 +240,26 @@ def main():
     ap.add_argument("--status", default="draft", choices=["draft", "publish"])
     ap.add_argument("--push", action="store_true", help="git target: also push")
     ap.add_argument("--update", action="store_true", help="ecotech target: update existing post with the same slug")
+    ap.add_argument("--upload-youtube", action="store_true", help="upload video.mp4 to YouTube first and attach link to post")
+    ap.add_argument("--youtube-url", default=None, help="explicit YouTube video URL to attach to the post")
+    ap.add_argument("--youtube-privacy", choices=list(youtube_upload.VALID_PRIVACY), default=None, help="privacy when uploading to YouTube")
     ap.add_argument("--yes", action="store_true", help="skip confirmation for drafts (never skips for --status publish)")
     a = ap.parse_args()
     folder, content, html = load(a.folder)
     check_review(folder, a.yes, a.status)
+
+    yt_url = a.youtube_url
+    if a.upload_youtube and not yt_url:
+        if (folder / "video.mp4").exists():
+            yt_res = youtube_upload.upload_output(folder, privacy=a.youtube_privacy)
+            yt_url = yt_res["url"]
+            print("YouTube video:", yt_url)
+            folder, content, html = load(folder)
+        else:
+            print("Warning: --upload-youtube skipped (video.mp4 not found in folder).")
+
     if a.target == "ecotech":
-        result = to_ecotech(content, html, a.status, folder=folder, update=a.update)
+        result = to_ecotech(content, html, a.status, folder=folder, update=a.update, youtube_url=yt_url)
     elif a.target == "wordpress":
         result = to_wordpress(content, html, a.status)
     elif a.target == "git":

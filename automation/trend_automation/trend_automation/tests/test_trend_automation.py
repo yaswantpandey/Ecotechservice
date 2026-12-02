@@ -13,6 +13,7 @@ import trends
 import verify
 import video
 import writer
+import youtube_upload
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -235,5 +236,71 @@ def test_tts_falls_back_to_edge_when_elevenlabs_fails(tmp_path):
         ok = video.tts("Hello world", out_mp3)
     assert ok is True
     assert out_mp3.exists() and out_mp3.stat().st_size > 1000
+
+
+def test_youtube_id_extraction_and_metadata(tmp_path):
+    assert youtube_upload.extract_youtube_id("https://www.youtube.com/watch?v=dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert youtube_upload.extract_youtube_id("https://youtu.be/dQw4w9WgXcQ?si=abc") == "dQw4w9WgXcQ"
+    assert youtube_upload.extract_youtube_id("https://youtube.com/shorts/dQw4w9WgXcQ") == "dQw4w9WgXcQ"
+    assert youtube_upload.extract_youtube_id("https://example.com/not-youtube") is None
+
+    content = _sample_content()
+    (tmp_path / "content.json").write_text(json.dumps(content), encoding="utf-8")
+    (tmp_path / "caption.txt").write_text("Quick summary caption.", encoding="utf-8")
+    meta = youtube_upload.build_metadata(tmp_path, blog_post_url="https://ecotechservices.tech/blog/post?slug=quantum-chip-milestone", privacy="unlisted")
+    assert len(meta["snippet"]["title"]) <= 100
+    assert "#Shorts" in meta["snippet"]["title"]
+    assert "https://ecotechservices.tech/blog/post?slug=quantum-chip-milestone" in meta["snippet"]["description"]
+    assert meta["status"]["privacyStatus"] == "unlisted"
+
+
+def test_youtube_upload_updates_blog_html_and_publish_payload(tmp_path):
+    content = _sample_content()
+    sources = [{"title": "Example Source", "url": "https://example.com/src", "source": "Ex", "text": "body"}]
+    (tmp_path / "content.json").write_text(json.dumps(content), encoding="utf-8")
+    (tmp_path / "sources.json").write_text(json.dumps(sources), encoding="utf-8")
+    (tmp_path / "caption.txt").write_text("Summary caption.", encoding="utf-8")
+    (tmp_path / "blog.html").write_text(blog_html.render(content, sources), encoding="utf-8")
+    (tmp_path / "video.mp4").write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)
+
+    fake_req = MagicMock()
+    fake_req.next_chunk.return_value = (None, {"id": "abc123XYZ89"})
+    fake_yt = MagicMock()
+    fake_yt.videos.return_value.insert.return_value = fake_req
+
+    with patch("youtube_upload._youtube_service", return_value=fake_yt):
+        res = youtube_upload.upload_output(tmp_path, privacy="public")
+
+    assert res["video_id"] == "abc123XYZ89"
+    assert res["url"] == "https://youtu.be/abc123XYZ89"
+    assert (tmp_path / "youtube.json").exists()
+
+    updated_html = (tmp_path / "blog.html").read_text(encoding="utf-8")
+    assert "https://youtu.be/abc123XYZ89" in updated_html
+    assert "https://www.youtube.com/embed/abc123XYZ89" in updated_html
+
+    parser = StrictHTML5Validator()
+    parser.feed(updated_html)
+    parser.close()
+    assert parser.stack == []
+    ld = json.loads("".join(parser.ld_json_chunks))
+    assert ld["video"]["@type"] == "VideoObject"
+    assert ld["video"]["contentUrl"] == "https://youtu.be/abc123XYZ89"
+
+    # Publish payload carries youtube_url cleanly and strips duplicate inline #watch-video
+    fake_proc = MagicMock(returncode=0, stdout='{"ok":true,"id":77,"slug":"quantum-chip-milestone","youtube_url":"https://youtu.be/abc123XYZ89","status":"draft","url":"http://localhost/admin/blog/edit?id=77"}\n', stderr="")
+    updated_content = json.loads((tmp_path / "content.json").read_text(encoding="utf-8"))
+    with patch.object(publish.config, "env", return_value=""), \
+         patch("publish._find_php_with_pdo_mysql", return_value="php"), \
+         patch("publish._ecotech_site_root", return_value=tmp_path), \
+         patch("publish.subprocess.run", return_value=fake_proc) as run_mock:
+        cli_dir = tmp_path / "app" / "cli"
+        cli_dir.mkdir(parents=True)
+        (cli_dir / "publish_blog.php").write_text("<?php", encoding="utf-8")
+        publish.to_ecotech(updated_content, updated_html, "draft", folder=tmp_path)
+
+    sent = json.loads(run_mock.call_args.kwargs["input"])
+    assert sent["youtube_url"] == "https://youtu.be/abc123XYZ89"
+    assert 'id="watch-video"' not in sent["html"]
 
 

@@ -58,6 +58,11 @@ class BlogController extends \BaseController {
                 $fields[$metaCol] = $data[$metaCol];
             }
         }
+        if (in_array('youtube_url', $cols, true)) {
+            $fields['youtube_url'] = $data['youtube_url'];
+        } elseif (!empty($data['youtube_url']) && extractYoutubeId($fields['body']) === null) {
+            $fields['body'] = youtubeSectionHtml($data['youtube_url'], $data['title']) . "\n" . $fields['body'];
+        }
 
         $colList = implode(', ', array_map(static fn($c) => "`{$c}`", array_keys($fields)));
         $holders = implode(', ', array_fill(0, count($fields), '?'));
@@ -106,6 +111,11 @@ class BlogController extends \BaseController {
             if (in_array($metaCol, $cols, true)) {
                 $fields[$metaCol] = $data[$metaCol];
             }
+        }
+        if (in_array('youtube_url', $cols, true)) {
+            $fields['youtube_url'] = $data['youtube_url'];
+        } elseif (!empty($data['youtube_url']) && extractYoutubeId($fields['body']) === null) {
+            $fields['body'] = youtubeSectionHtml($data['youtube_url'], $data['title']) . "\n" . $fields['body'];
         }
 
         $assigns = implode(', ', array_map(static fn($c) => "`{$c}` = ?", array_keys($fields)));
@@ -160,6 +170,7 @@ class BlogController extends \BaseController {
             'meta_title'       => $s('meta_title'),
             'meta_description' => $s('meta_description'),
             'meta_keywords'    => $s('meta_keywords'),
+            'youtube_url'      => normalizeYoutubeUrl($_POST['youtube_url'] ?? ''),
         ];
     }
 
@@ -185,6 +196,7 @@ class BlogController extends \BaseController {
             $this->db->query("SHOW COLUMNS FROM `blog_posts`")->fetchAll()
         );
         $needed = [
+            'youtube_url'      => "ADD COLUMN `youtube_url` VARCHAR(255) DEFAULT NULL AFTER `thumbnail`",
             'meta_title'       => "ADD COLUMN `meta_title` VARCHAR(255) DEFAULT NULL AFTER `published_at`",
             'meta_description' => "ADD COLUMN `meta_description` VARCHAR(320) DEFAULT NULL AFTER `meta_title`",
             'meta_keywords'    => "ADD COLUMN `meta_keywords` VARCHAR(255) DEFAULT NULL AFTER `meta_description`",
